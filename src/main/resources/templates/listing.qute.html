@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Game Listings</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+        h1 {
+            color: #4695EB;
+            font-size: 6vw;
+        }
+        .game-list {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .game-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .game {
+            display: flex;
+            flex-grow: 1;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #4695EB;
+            border-radius: 8px;
+            background-color: #1a1a1a;
+        }
+        .game:hover {
+            background-color: #333;
+            cursor: pointer;
+        }
+        .game img {
+            max-width: 80px;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+        .game h2 {
+            color: #be9100;
+            margin: 0;
+        }
+        .game p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+<h1>Game List</h1>
+
+<div class="game-list">
+    {#for game in gameList}
+    <div class="game" data-game-id="{game.id}">
+        <img src="{game.imgUrl}" alt="{game.title}" loading="lazy">
+
+        <div class="game-info">
+            <h2>{game.title}</h2>
+            <p>{game.description}</p>
+        </div>
+    </div>
+    {/for}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.game').forEach(gameDiv => {
+        gameDiv.style.cursor = 'pointer';
+
+        gameDiv.addEventListener('click', async () => {
+            const gameId = gameDiv.dataset.gameId;
+            if (!gameId) return;
+
+            try {
+                const response = await fetch('/listing/select', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ gameId: gameId })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+
+                    if (data.url) {
+                        window.location.href = data.url;
+                    } else {
+                        console.error('No URL received from server');
+                    }
+                } else {
+                    console.error('Server error:', response.status);
+                }
+
+            } catch (error) {
+                console.error('Failed to select game:', error);
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>
